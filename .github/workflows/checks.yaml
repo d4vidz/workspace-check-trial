@@ -21,7 +21,7 @@ env:
 jobs:
   checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,7 +50,9 @@ jobs:
         run: ../platform/launcher/edra test
       - name: Fly
         run: |
-          ../platform/launcher/edra up "$SCENARIO" --software --shadows off
+          # GitHub gives private repositories two processors, which simulate slowly. A quarter of real speed
+          # also gives the mission four times as long to finish.
+          ../platform/launcher/edra up "$SCENARIO" --software --shadows off --max-rtf 0.25
           ../platform/launcher/edra camera
           ../platform/launcher/edra mission
       - name: Collect the logs
@@ -62,7 +64,7 @@ jobs:
         if: always()
         run: |
           if [[ -x ../platform/launcher/edra ]]; then ../platform/launcher/edra down; fi
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure() || cancelled()
         with:
           name: logs
