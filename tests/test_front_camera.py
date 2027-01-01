@@ -12,3 +12,7 @@ def test_camera_reports_only_new_images():
     FrontCamera.report(camera)
     FrontCamera.report(camera)
     assert [call.args[0].data for call in camera.working.publish.call_args_list] == [True, False]
+
+
+def test_broken_on_purpose():
+    assert 1 + 1 == 3
